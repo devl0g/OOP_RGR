@@ -3,9 +3,11 @@
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
-#include "mydialog/dialogstack.hpp"
-#include "mydialog/mydialog.hpp"
+#include "mydialog/dialog_stack.hpp"
+#include "mydialog/my_dialog.hpp"
+#include "mydialog/closure_dialog.hpp"
 #include <iostream>
+#include <memory>
 #include <stdio.h>
 
 static void glfw_error_callback(int error, const char* description) {
@@ -54,6 +56,7 @@ int main(int, char**) {
   bool show_another_window = false;
   ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
+  MyDialog::DialogStack dialog_stack;
   while (!glfwWindowShouldClose(window)) {
     glfwPollEvents();
     if (glfwGetWindowAttrib(window, GLFW_ICONIFIED) != 0) {
@@ -76,11 +79,17 @@ int main(int, char**) {
       ImGuiWindowFlags_NoBringToFrontOnFocus |
       ImGuiWindowFlags_NoNavFocus;
 
-    MyDialog::DialogStack dialog_stack;
-
     dialog_stack.begin();
 
     if (ImGui::Begin("File renamer", nullptr, window_flags)) {
+      if (ImGui::Button("click")) {
+        dialog_stack += std::make_unique<MyDialog::ClosureDialog>([](MyDialog::ClosureDialog& self) {
+          ImGui::Text("Hello");
+          if (ImGui::Button("Close")) {
+            self.close();
+          }
+        });
+      }
     }
     ImGui::End();
 

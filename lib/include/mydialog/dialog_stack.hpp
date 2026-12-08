@@ -1,5 +1,5 @@
-#ifndef INCLUDE_OOPRRG_LIB_mydialogdialogstackdialogstack_hpp_
-#define INCLUDE_OOPRRG_LIB_mydialogdialogstackdialogstack_hpp_
+#ifndef INCLUDE_OOPRRG_LIB_mydialogdialogstackdialog_stack_hpp_
+#define INCLUDE_OOPRRG_LIB_mydialogdialogstackdialog_stack_hpp_
 
 #include <cstddef>
 #include <memory>
@@ -16,7 +16,7 @@ namespace MyDialog {
     DialogStack& operator=(const DialogStack& other) = delete;
 
     MyDialog& append(std::unique_ptr<MyDialog>&& dialog);
-    MyDialog& operator+=(std::unique_ptr<MyDialog>&& dialog) { return this->append(std::move(dialog)); }
+    DialogStack& operator+=(std::unique_ptr<MyDialog>&& dialog);
     void begin();
     void end();
 

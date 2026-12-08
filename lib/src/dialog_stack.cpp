@@ -1,5 +1,5 @@
-#include "mydialog/dialogstack.hpp"
-#include "mydialog/mydialog.hpp"
+#include "mydialog/dialog_stack.hpp"
+#include "mydialog/my_dialog.hpp"
 #include "imgui.h"
 #include <algorithm>
 #include <cstddef>
@@ -8,6 +8,11 @@ namespace MyDialog {
   MyDialog& DialogStack::append(std::unique_ptr<MyDialog>&& dialog) {
     dialogs.push_back(std::move(dialog));
     return *dialogs.back();
+  }
+
+  DialogStack& DialogStack::operator+=(std::unique_ptr<MyDialog>&& dialog) {
+    this->append(std::move(dialog)).show();
+    return *this;
   }
 
   void DialogStack::begin() {
@@ -30,7 +35,7 @@ namespace MyDialog {
       const auto& dialog { dialogs[dialog_index - 1] };
       if (dialog->shown) dialog->render();
       else if (dialog->should_close) {
-        dialogs.erase(dialogs.begin() + dialog_index);
+        dialogs.erase(dialogs.begin() + dialog_index - 1);
       }
     }
   }
