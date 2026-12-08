@@ -3,7 +3,7 @@ set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 include(imgui)
 
 add_library(mydialog
-  src/mydialog.cpp
+  src/dialogstack.cpp
 )
 
 target_include_directories(mydialog PUBLIC ./include)
