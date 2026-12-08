@@ -83,12 +83,12 @@ int main(int, char**) {
 
     if (ImGui::Begin("File renamer", nullptr, window_flags)) {
       if (ImGui::Button("click")) {
-        dialog_stack += std::make_unique<MyDialog::ClosureDialog>([](MyDialog::ClosureDialog& self) {
+        dialog_stack.add<MyDialog::ClosureDialog>([](MyDialog::ClosureDialog& self) {
           ImGui::Text("Hello");
-          if (ImGui::Button("Close")) {
-            self.close();
-          }
-        });
+        })
+          .add_close_button()
+          .set_title("Hello")
+          .show();
       }
     }
     ImGui::End();

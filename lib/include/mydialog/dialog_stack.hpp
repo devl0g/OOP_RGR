@@ -1,6 +1,7 @@
 #ifndef INCLUDE_OOPRRG_LIB_mydialogdialogstackdialog_stack_hpp_
 #define INCLUDE_OOPRRG_LIB_mydialogdialogstackdialog_stack_hpp_
 
+#include <concepts>
 #include <cstddef>
 #include <memory>
 #include <vector>
@@ -14,6 +15,11 @@ namespace MyDialog {
     ~DialogStack() = default;
     DialogStack(const DialogStack& other) = delete;
     DialogStack& operator=(const DialogStack& other) = delete;
+  
+    template<std::derived_from<MyDialog> T, class... Args>
+    T& add(Args&&... args) {
+      return static_cast<T&>(append(std::make_unique<T>(std::forward<Args>(args)...)));
+    }
 
     MyDialog& append(std::unique_ptr<MyDialog>&& dialog);
     DialogStack& operator+=(std::unique_ptr<MyDialog>&& dialog);

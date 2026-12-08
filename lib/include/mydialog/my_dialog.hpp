@@ -7,8 +7,9 @@ namespace MyDialog {
   class MyDialog {
   public:
     virtual ~MyDialog() = default;
-    void set_title(std::string title) {
+    MyDialog& set_title(std::string title) {
       this->title = title;
+      return *this;
     };
     [[nodiscard]] const char* get_title() {
       return this->title.c_str();

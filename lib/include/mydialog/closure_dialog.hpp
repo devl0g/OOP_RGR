@@ -11,10 +11,16 @@ namespace MyDialog {
     ClosureDialog(std::string title, std::function<void (ClosureDialog&)> render_closure) : render_closure(render_closure), MyDialog(title) {};
     ~ClosureDialog() = default;
 
-  private:
-    void render() override;
+    ClosureDialog& add_close_button() {
+      close_button = true;
+      return *this;
+    }
 
+  private:
     std::function<void (ClosureDialog&)> render_closure { [](ClosureDialog&){} };
+    bool close_button { false };
+
+    void render() override;
   };
 }
 
