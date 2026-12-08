@@ -1,12 +1,7 @@
-add_library(imgui
-  ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/imgui.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/imgui_draw.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/imgui_tables.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui/imgui_widgets.cpp
-)
+add_library(imgui_interface INTERFACE)
 
-target_include_directories(imgui PUBLIC
+target_include_directories(imgui_interface INTERFACE
   ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui
 )
 
-add_library(external::imgui ALIAS imgui)
+target_compile_features(imgui_interface INTERFACE cxx_std_20)
