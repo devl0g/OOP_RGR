@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cstddef>
 
-namespace MyDialog {
+namespace mdlg {
   MyDialog& DialogStack::append(std::unique_ptr<MyDialog>&& dialog) {
     dialogs.push_back(std::move(dialog));
     return *dialogs.back();

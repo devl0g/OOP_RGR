@@ -6,7 +6,7 @@
 #include <memory>
 #include <vector>
 
-namespace MyDialog {
+namespace mdlg {
   class MyDialog;
 
   class DialogStack {

@@ -56,7 +56,7 @@ int main(int, char**) {
   bool show_another_window = false;
   ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
-  MyDialog::DialogStack dialog_stack;
+  mdlg::DialogStack dialog_stack;
   while (!glfwWindowShouldClose(window)) {
     glfwPollEvents();
     if (glfwGetWindowAttrib(window, GLFW_ICONIFIED) != 0) {
@@ -83,7 +83,7 @@ int main(int, char**) {
 
     if (ImGui::Begin("File renamer", nullptr, window_flags)) {
       if (ImGui::Button("click")) {
-        dialog_stack.add<MyDialog::ClosureDialog>([](MyDialog::ClosureDialog& self) {
+        dialog_stack.add<mdlg::ClosureDialog>([](mdlg::ClosureDialog& self) {
           ImGui::Text("Hello");
         })
           .add_close_button()

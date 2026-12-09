@@ -2,7 +2,7 @@
 #include "dialog_window.hpp"
 #include "imgui.h"
 
-namespace MyDialog {
+namespace mdlg {
   void ClosureDialog::render() {
     if (BeginWindowDialog(this->title.c_str())) {
       this->render_closure(*this);

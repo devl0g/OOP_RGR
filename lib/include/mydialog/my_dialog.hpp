@@ -3,12 +3,12 @@
 
 #include <string>
 
-namespace MyDialog {
+namespace mdlg {
   class MyDialog {
   public:
     virtual ~MyDialog() = default;
     MyDialog& set_title(std::string title) {
-      this->title = title;
+      this->title = std::move(title);
       return *this;
     };
     [[nodiscard]] const char* get_title() {
