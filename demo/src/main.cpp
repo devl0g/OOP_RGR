@@ -1,4 +1,3 @@
-#include "glad/gl.h"
 #include <GLFW/glfw3.h>
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
@@ -6,9 +5,13 @@
 #include "mydialog/dialog_stack.hpp"
 #include "mydialog/my_dialog.hpp"
 #include "mydialog/closure_dialog.hpp"
+#include <cstdint>
 #include <iostream>
-#include <memory>
 #include <stdio.h>
+
+struct MyState {
+  uint64_t clicks { 0 };
+};
 
 static void glfw_error_callback(int error, const char* description) {
   fprintf(stderr, "GLFW Error %d: %s\n", error, description);
@@ -29,17 +32,11 @@ int main(int, char**) {
   glfwMakeContextCurrent(window);
   glfwSwapInterval(1);
 
-  int version = gladLoadGL(glfwGetProcAddress);
-  if (version == 0) {
-    std::cout << "Failed to initialize OpenGL context" << std::endl;
-    return -1;
-  }
-
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
-  ImGuiIO& io = ImGui::GetIO(); (void)io;
-  io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-  io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+  ImGuiIO& io = ImGui::GetIO();
+  io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard
+    | ImGuiConfigFlags_NavEnableGamepad;
 
   ImGuiStyle& style = ImGui::GetStyle();
   ImGui::StyleColorsDark();
@@ -52,11 +49,9 @@ int main(int, char**) {
   ImGui_ImplGlfw_InitForOpenGL(window, true);
   ImGui_ImplOpenGL3_Init(glsl_version);
 
-  bool show_demo_window = true;
-  bool show_another_window = false;
   ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
-
   mdlg::DialogStack dialog_stack;
+
   while (!glfwWindowShouldClose(window)) {
     glfwPollEvents();
     if (glfwGetWindowAttrib(window, GLFW_ICONIFIED) != 0) {
@@ -81,13 +76,23 @@ int main(int, char**) {
 
     dialog_stack.begin();
 
+    if (auto state { dialog_stack.take_state<MyState>() }) {
+      std::cout << state->clicks << '\n';
+    }
+
     if (ImGui::Begin("File renamer", nullptr, window_flags)) {
       if (ImGui::Button("click")) {
         dialog_stack.add<mdlg::ClosureDialog>([](mdlg::ClosureDialog& self) {
-          ImGui::Text("Hello");
+          if (auto state { self.get_state<MyState>() }) {
+            ImGui::Text("%lu", state->clicks);
+            if (ImGui::Button("Click")) {
+              state->clicks++;
+            }
+          }
         })
           .add_close_button()
           .set_title("Hello")
+          .with_state(MyState {0})
           .show();
       }
     }

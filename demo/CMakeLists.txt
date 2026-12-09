@@ -1,6 +1,7 @@
 set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 
-include(glad)
+find_package(OpenGL COMPONENTS OpenGL EGL)
+
 include(glfw)
 include(imgui)
 
@@ -9,7 +10,7 @@ add_executable(mydialogDemo
 )
 
 target_link_libraries(mydialogDemo PRIVATE
-  external::glad
+  OpenGL::OpenGL OpenGL::EGL
   external::glfw
   external::imgui
   mydialog

@@ -1,7 +1,10 @@
 #ifndef INCLUDE_OOPRGR_LIB_mydialogmydialogmy_dialog_hpp_
 #define INCLUDE_OOPRGR_LIB_mydialogmydialogmy_dialog_hpp_
 
+#include <any>
+#include <cassert>
 #include <string>
+#include <utility>
 
 namespace mdlg {
   class MyDialog {
@@ -21,12 +24,31 @@ namespace mdlg {
       this->shown = false;
     }
 
+    template<class T>
+    MyDialog& with_state(T state_value) {
+      static_assert(std::is_copy_constructible_v<T>, "use aggregative objects as state");
+      state = std::move(state_value);
+      return *this;
+    }
+
+    template<class T>
+    [[nodiscard]] T* const get_state() {
+      return std::any_cast<T>(&state);
+    }
+
+    template<class T>
+    [[nodiscard]] const T* get_state() const {
+      return std::any_cast<T>(&state);
+    }
+
     friend class DialogStack;
 
   private:
+    virtual void render() = 0;
+
+    std::any state { nullptr };
     bool shown { false };
     bool should_close { false };
-    virtual void render() = 0;
 
   protected:
     MyDialog() = default;

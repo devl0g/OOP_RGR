@@ -3,6 +3,7 @@
 #include "imgui.h"
 #include <algorithm>
 #include <cstddef>
+#include <iostream>
 
 namespace mdlg {
   MyDialog& DialogStack::append(std::unique_ptr<MyDialog>&& dialog) {
@@ -16,7 +17,22 @@ namespace mdlg {
   }
 
   void DialogStack::begin() {
-    const bool visible { std::ranges::any_of(dialogs, &MyDialog::shown) };
+    bool visible { false };
+
+    for (size_t dialog_index { dialogs.size() }; dialog_index > 0; dialog_index--) {
+      const auto& dialog { dialogs[dialog_index - 1] };
+      if (dialog->should_close) {
+        auto dialog_it { dialogs.begin() + dialog_index - 1 };
+        auto state { std::move(dialog_it->get()->state) };
+        if (state.has_value()) {
+          saved_states.insert({ std::type_index(state.type()), std::move(state) });
+        }
+        dialogs.erase(dialog_it);
+      } else {
+        visible |= dialog->shown;
+      }
+    }
+
     if (visible) {
       ImGui::BeginDisabled();
       opened++;
@@ -31,12 +47,8 @@ namespace mdlg {
   }
 
   void DialogStack::render() {
-    for (size_t dialog_index { dialogs.size() }; dialog_index > 0; dialog_index--) {
-      const auto& dialog { dialogs[dialog_index - 1] };
+    for (const auto& dialog : dialogs) {
       if (dialog->shown) dialog->render();
-      else if (dialog->should_close) {
-        dialogs.erase(dialogs.begin() + dialog_index - 1);
-      }
     }
   }
 }
