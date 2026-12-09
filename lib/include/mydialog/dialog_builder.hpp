@@ -33,7 +33,8 @@ namespace mdlg {
   };
 
   namespace internal {
-    void draw_input_string(const std::string& label, std::string& state_field);
+    void render_input_string(const std::string& label, std::string& state_field);
+    void render_ok_button(DialogBuilder& builder, bool accessible);
   }
 
   namespace Widgets {
@@ -54,7 +55,7 @@ namespace mdlg {
     [[nodiscard]] DialogWidget input(TextCallback&& text_callback, std::string T::* state_field) {
       return [tcb = std::move(text_callback), state_field](DialogBuilder& builder) {
         if (T* state { builder.get_state<T>() }) {
-          mdlg::internal::draw_input_string(tcb(), (*state).*state_field);
+          mdlg::internal::render_input_string(tcb(), (*state).*state_field);
         }
       };
     }
@@ -63,7 +64,16 @@ namespace mdlg {
     [[nodiscard]] DialogWidget input(TextCallbackEx&& text_callback, std::string T::* state_field) {
       return [tcb = std::move(text_callback), state_field](DialogBuilder& builder) {
         if (T* state { builder.get_state<T>() }) {
-          mdlg::internal::draw_input_string(tcb(builder), state->*state_field);
+          mdlg::internal::render_input_string(tcb(builder), state->*state_field);
+        }
+      };
+    }
+
+    template<typename T>
+    [[nodiscard]] DialogWidget ok_button(bool T::* accessible_indicator) {
+      return [accessible_indicator](DialogBuilder& builder) {
+        if (T* state { builder.get_state<T>() }) {
+          internal::render_ok_button(builder, state->*accessible_indicator);
         }
       };
     }

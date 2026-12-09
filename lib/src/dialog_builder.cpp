@@ -30,8 +30,14 @@ namespace mdlg {
   }
 
   namespace internal {
-    void draw_input_string(const std::string& label, std::string& state_field) {
+    void render_input_string(const std::string& label, std::string& state_field) {
       ImGui::InputText(label.c_str(), &state_field);
+    }
+
+    void render_ok_button(DialogBuilder& builder, bool accessible) {
+      ImGui::BeginDisabled(!accessible);
+      if (ImGui::Button("OK")) builder.close();
+      ImGui::EndDisabled();
     }
   }
 

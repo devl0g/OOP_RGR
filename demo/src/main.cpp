@@ -42,17 +42,12 @@ int main(int, char**) {
           return std::string("");
         };
 
-        (dialog_stack.add<mdlg::DialogBuilder>()
+        (
+          dialog_stack.add<mdlg::DialogBuilder>()
           <= mdlgw::button(mdlgw::txt("Click me"), button_on_click) < mdlgw::label(label_show_clicks)
           <= mdlgw::input(mdlgw::txt("Enter something"), &MyState::input)
           <= mdlgw::file_dialog(mdlgw::PICK_FILES, &MyState::current_path, &MyState::picked)
-          <= [](mdlg::DialogBuilder& builder) {
-            if (const auto state { builder.get_state<MyState>() }) {
-              ImGui::BeginDisabled(!state->picked);
-              if (ImGui::Button("OK")) builder.close();
-              ImGui::EndDisabled();
-            }
-          } < mdlgw::actions(mdlgw::ACTION_CANCEL)
+          <= mdlgw::ok_button(&MyState::picked) < mdlgw::actions(mdlgw::ACTION_CANCEL)
         )
           .set_title("Hello")
           .with_state(MyState {0})
