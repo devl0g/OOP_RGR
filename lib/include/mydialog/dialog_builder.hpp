@@ -10,6 +10,10 @@ namespace mdlg {
   class DialogBuilder;
 
   using DialogWidget = std::function<void(DialogBuilder&)>;
+  using ActionCallback = std::function<void()>;
+  using ActionCallbackEx = std::function<void(DialogBuilder&)>;
+  using TextCallback = std::function<std::string()>;
+  using TextCallbackEx = std::function<std::string(DialogBuilder&)>;
 
   class DialogBuilder : public MyDialog {
   public:
@@ -37,8 +41,13 @@ namespace mdlg {
     constexpr uint8_t ACTION_CANCEL { 1 << 1 };
     constexpr uint8_t ACTION_CLOSE { 1 << 2 };
 
-    [[nodiscard]] DialogWidget label(std::string&& text);
-    [[nodiscard]] DialogWidget button(std::string&& text);
+    TextCallback txt(std::string&& val);
+    [[nodiscard]] DialogWidget label(TextCallback&& text_callback);
+    [[nodiscard]] DialogWidget label(TextCallbackEx&& text_callback);
+    [[nodiscard]] DialogWidget button(TextCallback&& text, ActionCallback&& click_callback = [](){});
+    [[nodiscard]] DialogWidget button(TextCallback&& text, ActionCallbackEx&& click_callback);
+    [[nodiscard]] DialogWidget button(TextCallbackEx&& text, ActionCallback&& click_callback = [](){});
+    [[nodiscard]] DialogWidget button(TextCallbackEx&& text, ActionCallbackEx&& click_callback);
     [[nodiscard]] DialogWidget actions(uint8_t button_flags = ACTION_CLOSE);
 
     template<typename T>

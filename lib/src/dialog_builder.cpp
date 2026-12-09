@@ -2,6 +2,7 @@
 #include "dialog_window.hpp"
 #include "imgui.h"
 #include "misc/cpp/imgui_stdlib.h"
+#include <algorithm>
 #include <utility>
 
 static void same_line_widget(mdlg::DialogBuilder&) {
@@ -36,15 +37,53 @@ namespace mdlg {
   }
 
   namespace Widgets {
-    DialogWidget label(std::string&& text) {
-      return [l = std::move(text)](DialogBuilder& builder) {
-        ImGui::TextUnformatted(l.c_str());
+    TextCallback txt(std::string&& val) {
+      return [l = std::move(val)]() {
+        return l;
       };
     }
 
-    DialogWidget button(std::string&& text) {
-      return [l = std::move(text)](DialogBuilder& builder) {
-        ImGui::Button(l.c_str());
+    DialogWidget label(TextCallback&& text_callback) {
+      return [tcb = std::move(text_callback)](DialogBuilder& builder) {
+        ImGui::TextUnformatted(tcb().c_str());
+      };
+    }
+
+    DialogWidget label(TextCallbackEx&& text_callback) {
+      return [tcb = std::move(text_callback)](DialogBuilder& builder) {
+        ImGui::TextUnformatted(tcb(builder).c_str());
+      };
+    }
+
+    DialogWidget button(TextCallback&& text_callback, std::function<void(DialogBuilder&)>&& click_callback) {
+      return [tcb = std::move(text_callback), acb = std::move(click_callback)](DialogBuilder& builder) {
+        if (ImGui::Button(tcb().c_str())) {
+          acb(builder);
+        }
+      };
+    }
+
+    DialogWidget button(TextCallback&& text_callback, std::function<void()>&& click_callback) {
+      return [tcb = std::move(text_callback), acb = std::move(click_callback)](DialogBuilder& builder) {
+        if (ImGui::Button(tcb().c_str())) {
+          acb();
+        }
+      };
+    }
+
+    DialogWidget button(TextCallbackEx&& text_callback, std::function<void(DialogBuilder&)>&& click_callback) {
+      return [tcb = std::move(text_callback), acb = std::move(click_callback)](DialogBuilder& builder) {
+        if (ImGui::Button(tcb(builder).c_str())) {
+          acb(builder);
+        }
+      };
+    }
+
+    DialogWidget button(TextCallbackEx&& text_callback, std::function<void()>&& click_callback) {
+      return [tcb = std::move(text_callback), acb = std::move(click_callback)](DialogBuilder& builder) {
+        if (ImGui::Button(tcb(builder).c_str())) {
+          acb();
+        }
       };
     }
 
