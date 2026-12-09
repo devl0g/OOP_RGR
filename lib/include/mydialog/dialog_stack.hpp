@@ -36,7 +36,8 @@ namespace mdlg {
      * will forget state's data and has_state of the same state type after
      * it will always return false in the same iteration.
      *
-     * Note: Use before the first stack's begin call.
+     * Note: Usage before first stack's begin points to states stored in previous tick
+     * and usage after before first stack's begin points to actual states.
      */
     template<typename T>
     [[nodiscard]] std::optional<T> take_state() {
@@ -49,7 +50,8 @@ namespace mdlg {
     /*
      * Checks if stack has saved state by the specified type.
      *
-     * Note: Use before the first stack's begin call.
+     * Note: Usage before first stack's begin points to states stored in previous tick
+     * and usage after before first stack's begin points to actual states.
      */
     template<typename T>
     [[nodiscard]] bool has_state() const {

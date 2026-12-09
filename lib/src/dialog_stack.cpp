@@ -19,19 +19,20 @@ namespace mdlg {
 
     if (opened == 0) {
       saved_states.clear();
-    }
 
-    for (size_t dialog_index { dialogs.size() }; dialog_index > 0; dialog_index--) {
-      const auto& dialog { dialogs[dialog_index - 1] };
-      if (dialog->should_close) {
-        auto dialog_it { dialogs.begin() + dialog_index - 1 };
-        auto state { std::move(dialog_it->get()->state) };
-        if (state.has_value()) {
-          saved_states.insert({ std::type_index(state.type()), std::move(state) });
+      // Closes dialogs and fills states map
+      for (size_t dialog_index { dialogs.size() }; dialog_index > 0; dialog_index--) {
+        const auto& dialog { dialogs[dialog_index - 1] };
+        if (dialog->should_close) {
+          auto dialog_it { dialogs.begin() + dialog_index - 1 };
+          auto state { std::move(dialog_it->get()->state) };
+          if (state.has_value()) {
+            saved_states.insert({ std::type_index(state.type()), std::move(state) });
+          }
+          dialogs.erase(dialog_it);
+        } else {
+          visible |= dialog->shown;
         }
-        dialogs.erase(dialog_it);
-      } else {
-        visible |= dialog->shown;
       }
     }
 
