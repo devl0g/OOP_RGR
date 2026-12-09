@@ -18,7 +18,7 @@ namespace mdlg {
   class DialogBuilder : public MyDialog {
   public:
     DialogBuilder() : MyDialog() {}
-    explicit DialogBuilder(std::string title) : MyDialog(std::move(title)) {}
+    explicit DialogBuilder(std::string_view title) : MyDialog(std::move(title)) {}
     ~DialogBuilder() = default;
     DialogBuilder(const DialogBuilder& other) = delete;
     DialogBuilder& operator=(const DialogBuilder& other) = delete;

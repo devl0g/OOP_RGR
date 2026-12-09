@@ -23,7 +23,8 @@ int main(int, char**) {
     dialog_stack.begin();
 
     if (auto state { dialog_stack.take_state<MyState>() }) {
-      dialog_stack.add<mdlg::MessageBoxDialog>(mdlg::MessageBoxType::INFO, state->current_path.string());
+      dialog_stack.add<mdlg::MessageBoxDialog>(mdlg::MessageBoxType::INFO, state->current_path.string())
+        .show();
     }
 
     if (ImGui::Begin("File renamer", nullptr, window_flags)) {

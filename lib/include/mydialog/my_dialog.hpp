@@ -11,10 +11,7 @@ namespace mdlg {
   class MyDialog {
   public:
     virtual ~MyDialog() = default;
-    MyDialog& set_title(std::string title) {
-      this->title = std::move(title);
-      return *this;
-    };
+    MyDialog& set_title(std::string_view title);
     [[nodiscard]] const char* get_title() {
       return this->title.c_str();
     };
@@ -53,13 +50,14 @@ namespace mdlg {
     virtual void render() = 0;
 
     std::any state { nullptr };
+    std::string title { "My Dialog" };
+    std::string title_id { "0" };
     bool shown { false };
     bool should_close { false };
 
   protected:
-    MyDialog() = default;
-    MyDialog(std::string title) : title(title) {};
-    std::string title { "My Dialog" };
+    MyDialog();
+    MyDialog(std::string_view title);
   };
 }
 

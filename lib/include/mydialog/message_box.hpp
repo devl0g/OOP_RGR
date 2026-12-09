@@ -18,11 +18,12 @@ namespace mdlg {
     case MessageBoxType::WARNING: return "Warning";
     case MessageBoxType::ERROR: return "Error";
     }
-  };
+    return "";
+  }
 
   class MessageBoxDialog : public MyDialog {
   public:
-    MessageBoxDialog(MessageBoxType type, std::string message);
+    MessageBoxDialog(MessageBoxType type, std::string message) : message(message), MyDialog(messagebox_type_to_string(type)) {}
     ~MessageBoxDialog() = default;
     MessageBoxDialog(const MessageBoxDialog& other) = delete;
     MessageBoxDialog& operator=(const MessageBoxDialog& other) = delete;

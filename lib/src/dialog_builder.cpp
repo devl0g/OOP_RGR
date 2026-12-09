@@ -21,7 +21,7 @@ namespace mdlg {
   }
 
   void DialogBuilder::render() {
-    if (BeginWindowDialog(this->title.c_str())) {
+    if (BeginWindowDialog(this->get_title())) {
       for (const auto& widget : widgets) {
         widget(*this);
       }
