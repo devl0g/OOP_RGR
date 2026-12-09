@@ -5,6 +5,8 @@ find_package(OpenGL COMPONENTS OpenGL EGL)
 include(glfw)
 include(imgui)
 
+# Embed feature of C
+
 add_library(embedded
   ./embedded/embedded.c
 )
@@ -13,8 +15,11 @@ target_include_directories(embedded PUBLIC
   ./embedded
 )
 
+# Main program
+
 add_executable(mydialogDemo
   ./src/main.cpp
+  ./src/windows/renamer.cpp
 )
 
 target_link_libraries(mydialogDemo PRIVATE

@@ -70,14 +70,7 @@ int run_window(const char* window_title, T window_tick_cb) {
     ImGui::SetNextWindowPos(viewport->WorkPos);
     ImGui::SetNextWindowSize(viewport->WorkSize);
 
-    ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar |
-      ImGuiWindowFlags_NoResize |
-      ImGuiWindowFlags_NoMove |
-      ImGuiWindowFlags_NoCollapse |
-      ImGuiWindowFlags_NoBringToFrontOnFocus |
-      ImGuiWindowFlags_NoNavFocus;
-
-    window_tick_cb(window_flags);
+    window_tick_cb();
 
     ImGui::Render();
     int display_w, display_h;

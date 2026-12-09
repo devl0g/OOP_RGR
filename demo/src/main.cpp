@@ -1,10 +1,7 @@
-#include "imgui.h"
-#include "mydialog/message_box.hpp"
 #include "window_runtime.hpp"
-#include "mydialog/dialog_builder.hpp"
-#include "mydialog/widgets/file_dialog.hpp"
-#include "mydialog/dialog_stack.hpp"
 #include "mydialog/my_dialog.hpp"
+#include "mydialog/dialog_stack.hpp"
+#include "windows/renamer.hpp"
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -16,46 +13,11 @@ struct MyState {
   bool picked { false };
 };
 
-int main(int, char**) {
+int main() {
   mdlg::DialogStack dialog_stack;
+  WindowRenamer window_renamer(dialog_stack);
 
-  run_window("Ultimate File Renamer Pro Max", [&](ImGuiWindowFlags window_flags) {
-    dialog_stack.begin();
-
-    if (auto state { dialog_stack.take_state<MyState>() }) {
-      dialog_stack.add<mdlg::MessageBoxDialog>(mdlg::MessageBoxType::INFO, state->current_path.string())
-        .show();
-    }
-
-    if (ImGui::Begin("File renamer", nullptr, window_flags)) {
-      if (ImGui::Button("click")) {
-        auto button_on_click = [](mdlg::DialogBuilder& builder) {
-          if (auto state { builder.get_state<MyState>() }) {
-            state->clicks++;
-          }
-        };
-
-        auto label_show_clicks = [](mdlg::DialogBuilder& builder) {
-          if (auto state { builder.get_state<MyState>() }) {
-            return std::to_string(state->clicks);
-          }
-          return std::string("");
-        };
-
-        (
-          dialog_stack.add<mdlg::DialogBuilder>()
-          <= mdlgw::button(mdlgw::txt("Click me"), button_on_click) < mdlgw::label(label_show_clicks)
-          <= mdlgw::input(mdlgw::txt("Enter something"), &MyState::input)
-          <= mdlgw::file_dialog(mdlgw::PICK_FILES, &MyState::current_path, &MyState::picked)
-          <= mdlgw::ok_button(&MyState::picked) < mdlgw::actions(mdlgw::ACTION_CANCEL)
-        )
-          .set_title("Hello")
-          .with_state(MyState {0})
-          .show();
-      }
-    }
-    ImGui::End();
-
-    dialog_stack.end();
+  return run_window("Ultimate File Renamer Pro Max", [&]() {
+      window_renamer.render();
   });
 }
