@@ -2,15 +2,16 @@
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
+#include "mydialog/dialog_builder.hpp"
 #include "mydialog/dialog_stack.hpp"
 #include "mydialog/my_dialog.hpp"
-#include "mydialog/closure_dialog.hpp"
 #include <cstdint>
 #include <iostream>
 #include <stdio.h>
 
 struct MyState {
   uint64_t clicks { 0 };
+  std::string input { "" };
 };
 
 static void glfw_error_callback(int error, const char* description) {
@@ -78,19 +79,16 @@ int main(int, char**) {
 
     if (auto state { dialog_stack.take_state<MyState>() }) {
       std::cout << state->clicks << '\n';
+      std::cout << "Entered: " << state->input << '\n';
     }
 
     if (ImGui::Begin("File renamer", nullptr, window_flags)) {
       if (ImGui::Button("click")) {
-        dialog_stack.add<mdlg::ClosureDialog>([](mdlg::ClosureDialog& self) {
-          if (auto state { self.get_state<MyState>() }) {
-            ImGui::Text("%lu", state->clicks);
-            if (ImGui::Button("Click")) {
-              state->clicks++;
-            }
-          }
-        })
-          .add_close_button()
+        (dialog_stack.add<mdlg::DialogBuilder>("Hello")
+          <= mdlgw::button("Hello") < mdlgw::label("World")
+          <= mdlgw::input<MyState>("Enter something", &MyState::input)
+          <= mdlgw::actions(mdlgw::ACTION_OK)
+        )
           .set_title("Hello")
           .with_state(MyState {0})
           .show();

@@ -30,7 +30,15 @@ namespace mdlg {
     void begin();
     void end();
 
-    template<class T>
+    /*
+     * Transfers ownership of dialog's state closed in previous iteration.
+     * Ownership transfering means that after this method call the stack
+     * will forget state's data and has_state of the same state type after
+     * it will always return false in the same iteration.
+     *
+     * Note: Use before the first stack's begin call.
+     */
+    template<typename T>
     [[nodiscard]] std::optional<T> take_state() {
       const auto index { std::type_index(typeid(T)) };
       auto node { saved_states.extract(index) };
@@ -38,7 +46,12 @@ namespace mdlg {
       return std::any_cast<T>(std::move(node.mapped()));
     }
 
-    template<class T>
+    /*
+     * Checks if stack has saved state by the specified type.
+     *
+     * Note: Use before the first stack's begin call.
+     */
+    template<typename T>
     [[nodiscard]] bool has_state() const {
       return saved_states.contains(std::type_index(typeid(T)));
     }

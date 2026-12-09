@@ -3,6 +3,7 @@
 
 #include <any>
 #include <cassert>
+#include <cstddef>
 #include <string>
 #include <utility>
 
@@ -24,19 +25,24 @@ namespace mdlg {
       this->shown = false;
     }
 
-    template<class T>
+    MyDialog& with_state(std::nullptr_t state_value) {
+      state.reset();
+      return *this;
+    }
+
+    template<typename T>
     MyDialog& with_state(T state_value) {
       static_assert(std::is_copy_constructible_v<T>, "use aggregative objects as state");
       state = std::move(state_value);
       return *this;
     }
 
-    template<class T>
-    [[nodiscard]] T* const get_state() {
+    template<typename T>
+    [[nodiscard]] T* get_state() {
       return std::any_cast<T>(&state);
     }
 
-    template<class T>
+    template<typename T>
     [[nodiscard]] const T* get_state() const {
       return std::any_cast<T>(&state);
     }

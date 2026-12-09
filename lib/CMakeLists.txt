@@ -5,6 +5,7 @@ include(imgui)
 add_library(mydialog
   src/dialog_stack.cpp
   src/closure_dialog.cpp
+  src/dialog_builder.cpp
 )
 
 target_include_directories(mydialog PUBLIC ./include)

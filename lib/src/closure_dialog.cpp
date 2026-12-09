@@ -6,7 +6,7 @@ namespace mdlg {
   void ClosureDialog::render() {
     if (BeginWindowDialog(this->title.c_str())) {
       this->render_closure(*this);
-      if (this->close_button && ImGui::Button("OK")) {
+      if (this->close_button && ImGui::Button("Close")) {
         this->close();
       }
     }

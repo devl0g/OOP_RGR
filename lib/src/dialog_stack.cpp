@@ -1,9 +1,7 @@
 #include "mydialog/dialog_stack.hpp"
 #include "mydialog/my_dialog.hpp"
 #include "imgui.h"
-#include <algorithm>
 #include <cstddef>
-#include <iostream>
 
 namespace mdlg {
   MyDialog& DialogStack::append(std::unique_ptr<MyDialog>&& dialog) {
@@ -18,6 +16,10 @@ namespace mdlg {
 
   void DialogStack::begin() {
     bool visible { false };
+
+    if (opened == 0) {
+      saved_states.clear();
+    }
 
     for (size_t dialog_index { dialogs.size() }; dialog_index > 0; dialog_index--) {
       const auto& dialog { dialogs[dialog_index - 1] };
