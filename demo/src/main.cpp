@@ -1,14 +1,19 @@
+#include "imgui.h"
 #include "window_runtime.hpp"
 #include "mydialog/dialog_builder.hpp"
+#include "mydialog/widgets/file_dialog.hpp"
 #include "mydialog/dialog_stack.hpp"
 #include "mydialog/my_dialog.hpp"
 #include <cstdint>
+#include <filesystem>
 #include <iostream>
 #include <string>
 
 struct MyState {
   uint64_t clicks { 0 };
   std::string input { "" };
+  std::filesystem::path current_path { "/" };
+  bool picked { false };
 };
 
 int main(int, char**) {
@@ -30,18 +35,26 @@ int main(int, char**) {
           }
         };
 
-        auto label_clicks = [](mdlg::DialogBuilder& builder) {
+        auto label_show_clicks = [](mdlg::DialogBuilder& builder) {
           if (auto state { builder.get_state<MyState>() }) {
             return std::to_string(state->clicks);
           }
           return std::string("");
         };
 
-        (dialog_stack.add<mdlg::DialogBuilder>("Hello")
-          <= mdlgw::button(label_clicks, button_on_click) < mdlgw::label(label_clicks)
-          <= mdlgw::input<MyState>("Enter something", &MyState::input)
-          <= mdlgw::actions(mdlgw::ACTION_OK)
+        (dialog_stack.add<mdlg::DialogBuilder>()
+          <= mdlgw::button(mdlgw::txt("Click me"), button_on_click) < mdlgw::label(label_show_clicks)
+          <= mdlgw::input(mdlgw::txt("Enter something"), &MyState::input)
+          <= mdlgw::file_dialog(mdlgw::PICK_FILES, &MyState::current_path, &MyState::picked)
+          <= [](mdlg::DialogBuilder& builder) {
+            if (const auto state { builder.get_state<MyState>() }) {
+              ImGui::BeginDisabled(!state->picked);
+              if (ImGui::Button("OK")) builder.close();
+              ImGui::EndDisabled();
+            }
+          } < mdlgw::actions(mdlgw::ACTION_CANCEL)
         )
+          .set_title("Hello")
           .with_state(MyState {0})
           .show();
       }

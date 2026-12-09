@@ -2,7 +2,6 @@
 #include "dialog_window.hpp"
 #include "imgui.h"
 #include "misc/cpp/imgui_stdlib.h"
-#include <algorithm>
 #include <utility>
 
 static void same_line_widget(mdlg::DialogBuilder&) {
@@ -31,7 +30,7 @@ namespace mdlg {
   }
 
   namespace internal {
-    void __draw_input_string(const std::string& label, std::string& state_field) {
+    void draw_input_string(const std::string& label, std::string& state_field) {
       ImGui::InputText(label.c_str(), &state_field);
     }
   }
@@ -92,10 +91,15 @@ namespace mdlg {
         if (button_flags & ACTION_OK && ImGui::Button("OK")) {
           builder.close();
         }
+        if ((button_flags & ACTION_OK) && (button_flags & ACTION_CANCEL)) ImGui::SameLine();
         if (button_flags & ACTION_CANCEL && ImGui::Button("Cancel")) {
           builder.with_state(nullptr);
           builder.close();
         }
+        if (
+          (button_flags & ACTION_OK) && (button_flags & ACTION_CLOSE) ||
+          (button_flags & ACTION_CANCEL) && (button_flags & ACTION_CLOSE)
+        ) ImGui::SameLine();
         if (button_flags & ACTION_CLOSE && ImGui::Button("Close")) {
           builder.with_state(nullptr);
           builder.close();

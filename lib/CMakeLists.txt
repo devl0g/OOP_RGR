@@ -6,6 +6,7 @@ add_library(mydialog
   src/dialog_stack.cpp
   src/closure_dialog.cpp
   src/dialog_builder.cpp
+  src/widgets/file_dialog.cpp
 )
 
 target_include_directories(mydialog PUBLIC ./include)

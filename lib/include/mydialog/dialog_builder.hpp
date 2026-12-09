@@ -33,7 +33,7 @@ namespace mdlg {
   };
 
   namespace internal {
-    void __draw_input_string(const std::string& label, std::string& state_field);
+    void draw_input_string(const std::string& label, std::string& state_field);
   }
 
   namespace Widgets {
@@ -44,17 +44,26 @@ namespace mdlg {
     TextCallback txt(std::string&& val);
     [[nodiscard]] DialogWidget label(TextCallback&& text_callback);
     [[nodiscard]] DialogWidget label(TextCallbackEx&& text_callback);
-    [[nodiscard]] DialogWidget button(TextCallback&& text, ActionCallback&& click_callback = [](){});
-    [[nodiscard]] DialogWidget button(TextCallback&& text, ActionCallbackEx&& click_callback);
-    [[nodiscard]] DialogWidget button(TextCallbackEx&& text, ActionCallback&& click_callback = [](){});
-    [[nodiscard]] DialogWidget button(TextCallbackEx&& text, ActionCallbackEx&& click_callback);
+    [[nodiscard]] DialogWidget button(TextCallback&& text_callback, ActionCallback&& click_callback = [](){});
+    [[nodiscard]] DialogWidget button(TextCallback&& text_callback, ActionCallbackEx&& click_callback);
+    [[nodiscard]] DialogWidget button(TextCallbackEx&& text_callback, ActionCallback&& click_callback = [](){});
+    [[nodiscard]] DialogWidget button(TextCallbackEx&& text_callback, ActionCallbackEx&& click_callback);
     [[nodiscard]] DialogWidget actions(uint8_t button_flags = ACTION_CLOSE);
 
     template<typename T>
-    [[nodiscard]] DialogWidget input(std::string&& label, std::string T::* state_field) {
-      return [l = std::move(label), state_field](DialogBuilder& builder) {
+    [[nodiscard]] DialogWidget input(TextCallback&& text_callback, std::string T::* state_field) {
+      return [tcb = std::move(text_callback), state_field](DialogBuilder& builder) {
         if (T* state { builder.get_state<T>() }) {
-          mdlg::internal::__draw_input_string(l, (*state).*state_field);
+          mdlg::internal::draw_input_string(tcb(), (*state).*state_field);
+        }
+      };
+    }
+
+    template<typename T>
+    [[nodiscard]] DialogWidget input(TextCallbackEx&& text_callback, std::string T::* state_field) {
+      return [tcb = std::move(text_callback), state_field](DialogBuilder& builder) {
+        if (T* state { builder.get_state<T>() }) {
+          mdlg::internal::draw_input_string(tcb(builder), state->*state_field);
         }
       };
     }
