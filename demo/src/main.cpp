@@ -1,4 +1,5 @@
 #include "imgui.h"
+#include "mydialog/message_box.hpp"
 #include "window_runtime.hpp"
 #include "mydialog/dialog_builder.hpp"
 #include "mydialog/widgets/file_dialog.hpp"
@@ -6,7 +7,6 @@
 #include "mydialog/my_dialog.hpp"
 #include <cstdint>
 #include <filesystem>
-#include <iostream>
 #include <string>
 
 struct MyState {
@@ -23,8 +23,7 @@ int main(int, char**) {
     dialog_stack.begin();
 
     if (auto state { dialog_stack.take_state<MyState>() }) {
-      std::cout << state->clicks << '\n';
-      std::cout << "Entered: " << state->input << '\n';
+      dialog_stack.add<mdlg::MessageBoxDialog>(mdlg::MessageBoxType::INFO, state->current_path.string());
     }
 
     if (ImGui::Begin("File renamer", nullptr, window_flags)) {
