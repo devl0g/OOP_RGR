@@ -1,5 +1,8 @@
 #include <GLFW/glfw3.h>
 #include <cstdio>
+#include <cstring>
+#include <iostream>
+#include "embedded.h"
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
@@ -9,7 +12,7 @@ inline void glfw_error_callback(int error, const char* description) {
 }
 
 template<typename T>
-int run_window(T window_tick_cb) {
+int run_window(const char* window_title, T window_tick_cb) {
   glfwSetErrorCallback(glfw_error_callback);
   if (!glfwInit()) return 1;
 
@@ -19,7 +22,7 @@ int run_window(T window_tick_cb) {
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
   float main_scale = ImGui_ImplGlfw_GetContentScaleForMonitor(glfwGetPrimaryMonitor());
-  GLFWwindow* window = glfwCreateWindow((int)(1280 * main_scale), (int)(800 * main_scale), "Dear ImGui GLFW+OpenGL3 example", nullptr, nullptr);
+  GLFWwindow* window = glfwCreateWindow((int)(1280 * main_scale), (int)(800 * main_scale), window_title, nullptr, nullptr);
   if (window == nullptr) return 1;
   glfwMakeContextCurrent(window);
   glfwSwapInterval(1);
@@ -29,6 +32,15 @@ int run_window(T window_tick_cb) {
   ImGuiIO& io = ImGui::GetIO();
   io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard
     | ImGuiConfigFlags_NavEnableGamepad;
+
+  ImFontConfig font_cfg;
+  font_cfg.FontDataOwnedByAtlas = false;
+  io.Fonts->AddFontFromMemoryTTF(
+    const_cast<void*>(static_cast<const void*>(ROBOTO_FONT)),
+    ROBOTO_FONT_SIZE,
+    16.0f,
+    &font_cfg
+  );
 
   ImGuiStyle& style = ImGui::GetStyle();
   ImGui::StyleColorsDark();

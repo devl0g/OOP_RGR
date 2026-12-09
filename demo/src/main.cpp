@@ -19,7 +19,7 @@ struct MyState {
 int main(int, char**) {
   mdlg::DialogStack dialog_stack;
 
-  run_window([&](ImGuiWindowFlags window_flags) {
+  run_window("Ultimate File Renamer Pro Max", [&](ImGuiWindowFlags window_flags) {
     dialog_stack.begin();
 
     if (auto state { dialog_stack.take_state<MyState>() }) {
