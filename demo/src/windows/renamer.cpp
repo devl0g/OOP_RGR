@@ -4,6 +4,11 @@
 #include <cstddef>
 #include <strings.h>
 
+void WindowRenamer::apply_pending_transformation() {
+  if (file_pick_dialog.transformation_pending())
+    plan = file_pick_dialog.transform(std::move(plan));
+}
+
 void WindowRenamer::render() {
   ImGuiWindowFlags window_flags {
     ImGuiWindowFlags_NoTitleBar |
@@ -15,6 +20,7 @@ void WindowRenamer::render() {
   };
 
   stack.begin();
+  apply_pending_transformation();
   if (ImGui::Begin("File renamer", nullptr, window_flags)) {
     render_menus();
     render_plan();
@@ -27,9 +33,8 @@ void WindowRenamer::render() {
 void WindowRenamer::render_menus() {
   if (ImGui::BeginMainMenuBar()) {
     if (ImGui::BeginMenu("Вікно")) {
-      if (ImGui::MenuItem("Додати файл")) {
-      }
-      if (ImGui::MenuItem("Додати папку")) {
+      if (ImGui::MenuItem("Додати файл/папку")) {
+        file_pick_dialog.run();
       }
 
       ImGui::Separator();
@@ -60,11 +65,11 @@ void WindowRenamer::render_plan() {
       for (size_t plan_index { 0 }; plan_index < plan.size(); ++plan_index) {
         const auto& plan_item { plan[plan_index] };
         bool selected { selection.at(plan_index) };
-        const auto label = plan_item.from.filename().string() + "  →  " + plan_item.to.filename().string();
+        const auto label = plan_item.from.filename().string() + "  -->  " + plan_item.to.filename().string();
 
         if (!plan_item.valid && highlight_invalid) ImGui::PushStyleColor(ImGuiCol_Text, ImColor(255, 0, 0).Value);
         ImGui::PushID(static_cast<int>(plan_index));
-        if (ImGui::Checkbox(plan_item.to.c_str(), &selected)) selection[plan_index] = selected;
+        if (ImGui::Checkbox(label.c_str(), &selected)) selection[plan_index] = selected;
         ImGui::PopID();
         if (!plan_item.valid && highlight_invalid) ImGui::PopStyleColor();
       }
@@ -75,14 +80,14 @@ void WindowRenamer::render_plan() {
 
 void WindowRenamer::render_bottom_panel() {
   ImGui::BeginDisabled(plan.empty());
-  if (ImGui::Button("Видалити все")) {
+  if (ImGui::Button("Прибрати все")) {
     plan.clear();
     selection.clear();
   }
   ImGui::SameLine();
-  if (ImGui::Button("Видалити виділене")) {
+  if (ImGui::Button("Прибрати виділене")) {
     for (size_t index { selection.size() }; index > 0; --index) {
-      if (!selection[index]) continue;
+      if (!selection[index - 1]) continue;
       plan.erase(plan.begin() + index - 1);
       selection.erase(selection.begin() + index - 1);
     }
@@ -92,7 +97,7 @@ void WindowRenamer::render_bottom_panel() {
     std::fill(selection.begin(), selection.end(), true);
   }
   ImGui::SameLine();
-  if (ImGui::Button("Очистити виділення")) {
+  if (ImGui::Button("Зняти виділення")) {
     std::fill(selection.begin(), selection.end(), false);
   }
   ImGui::SameLine();
