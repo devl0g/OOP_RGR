@@ -1,0 +1,175 @@
+classDiagram
+    direction TB
+
+    namespace mdlg {
+        class MyDialog {
+            <<abstract>>
+            -any state
+            -string title
+            -string title_id
+            -bool shown
+            -bool should_close
+            #MyDialog()
+            #MyDialog(string_view title)
+            +~MyDialog()
+            +set_title(string_view title) MyDialog&
+            +get_title() const char*
+            +show() void
+            +hide() void
+            +close() void
+            +with_state(nullptr_t) MyDialog&
+            +with_state(T state_value) MyDialog&
+            +get_state() T*
+            -render()* void
+        }
+
+        class DialogStack {
+            -unordered_map saved_states
+            -unique_ptr~MyDialog~[] dialogs
+            -size_t opened
+            +add(Args...) T&
+            +append(unique_ptr~MyDialog~ dialog) MyDialog&
+            +operator+=(unique_ptr~MyDialog~ dialog) DialogStack&
+            +begin() void
+            +end() void
+            +take_state() optional~T~
+            +has_state() bool
+            -render() void
+        }
+
+        class ClosureDialog {
+            -function render_closure
+            -bool close_button
+            +ClosureDialog(function render_closure)
+            +ClosureDialog(string_view title, function render_closure)
+            +add_close_button() ClosureDialog&
+            -render() void
+        }
+
+        class DialogBuilder {
+            -DialogWidget[] widgets
+            +DialogBuilder()
+            +DialogBuilder(string_view title)
+            +operator<(DialogWidget widget) DialogBuilder&
+            +operator<=(DialogWidget widget) DialogBuilder&
+            -render() void
+        }
+
+        class MessageBoxType {
+            <<enumeration>>
+            INFO
+            WARNING
+            ERROR
+        }
+
+        class MessageBoxDialog {
+            -string message
+            +MessageBoxDialog(MessageBoxType type, string message)
+            -render() void
+        }
+    }
+
+    namespace mdlg_internal {
+        class InternalFileDialogState {
+            +bool loaded_metadata
+            +bool path_is_file
+            +bool path_is_exists
+            +bool loaded_content
+            +path[] files
+            +path[] directories
+        }
+    }
+
+    class RenamePlan {
+        +path from
+        +path to
+        +bool valid
+        +bool selected
+    }
+
+    class PlanTransformer {
+        <<interface / abstract>>
+        +~PlanTransformer()
+        +transformation_pending()* bool
+        +transform(RenamePlan[])* RenamePlan[]
+    }
+
+    class WindowRenamer {
+        -FilePickPopup file_pick_popup
+        -RegExFilterPopup regex_filter_popup
+        -FragmentsReplacerPopup fragments_replacer_popup
+        -FragmentAdderPopup fragment_adder_popup
+        -DialogStack& stack
+        -RenamePlan[] plan
+        -bool highlight_invalid
+        +WindowRenamer(DialogStack& stack)
+        +apply_pending_transformation() void
+        +render() void
+        +fulfil_plan() void
+        +validate_plan() void
+        -render_menus() void
+        -render_plan() void
+        -render_bottom_panel() void
+    }
+
+    class FilePickPopup {
+        -DialogStack& stack
+        +FilePickPopup(DialogStack& stack)
+        +run() void
+        +transformation_pending() bool
+        +transform(RenamePlan[]) RenamePlan[]
+    }
+
+    class FragmentAdderPopup {
+        -DialogStack& stack
+        +FragmentAdderPopup(DialogStack& stack)
+        +run() void
+        +transformation_pending() bool
+        +transform(RenamePlan[]) RenamePlan[]
+    }
+
+    class FragmentsReplacerPopup {
+        -DialogStack& stack
+        -string from_memory
+        -string to_memory
+        +FragmentsReplacerPopup(DialogStack& stack)
+        +run() void
+        +transformation_pending() bool
+        +transform(RenamePlan[]) RenamePlan[]
+    }
+
+    class RegExFilterPopup {
+        -DialogStack& stack
+        -string regex_memory
+        +RegExFilterPopup(DialogStack& stack)
+        +run() void
+        +transformation_pending() bool
+        +transform(RenamePlan[]) RenamePlan[]
+    }
+
+    %% Бібліотека mdlg: успадкування та зв'язки
+    MyDialog <|-- ClosureDialog
+    MyDialog <|-- DialogBuilder
+    MyDialog <|-- MessageBoxDialog
+    DialogStack "1" o-- "0..*" MyDialog : owns
+    DialogStack ..> MyDialog : friend / manages
+    MessageBoxDialog ..> MessageBoxType : uses
+
+    %% Демо-застосунок: успадкування та трансформації плану
+    PlanTransformer <|-- FilePickPopup
+    PlanTransformer <|-- FragmentAdderPopup
+    PlanTransformer <|-- FragmentsReplacerPopup
+    PlanTransformer <|-- RegExFilterPopup
+    PlanTransformer ..> RenamePlan : transforms
+    WindowRenamer *-- FilePickPopup
+    WindowRenamer *-- RegExFilterPopup
+    WindowRenamer *-- FragmentsReplacerPopup
+    WindowRenamer *-- FragmentAdderPopup
+    WindowRenamer o-- RenamePlan : plan
+    WindowRenamer --> DialogStack : uses
+
+    %% Попапи посилаються на DialogStack
+    FilePickPopup --> DialogStack : stack
+    FragmentAdderPopup --> DialogStack : stack
+    FragmentsReplacerPopup --> DialogStack : stack
+    RegExFilterPopup --> DialogStack : stack

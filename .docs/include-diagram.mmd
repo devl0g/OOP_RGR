@@ -1,0 +1,123 @@
+flowchart TB
+    classDef hpp fill:#1d4ed8,stroke:#93c5fd,stroke-width:1.5px,color:#ffffff
+    classDef cpp fill:#15803d,stroke:#86efac,stroke-width:1.5px,color:#ffffff
+    classDef ext fill:#475569,stroke:#cbd5e1,stroke-width:1.5px,color:#ffffff
+
+    subgraph DEMO["demo/"]
+        main_cpp["main.cpp"]:::cpp
+        renamer_cpp["windows/renamer.cpp"]:::cpp
+        renamer_hpp["windows/renamer.hpp"]:::hpp
+        file_pick_cpp["popups/file_pick.cpp"]:::cpp
+        file_pick_hpp["popups/file_pick.hpp"]:::hpp
+        regex_filter_cpp["popups/regex_filter.cpp"]:::cpp
+        regex_filter_hpp["popups/regex_filter.hpp"]:::hpp
+        fragments_replacer_cpp["popups/fragments_replacer.cpp"]:::cpp
+        fragments_replacer_hpp["popups/fragments_replacer.hpp"]:::hpp
+        fragment_adder_cpp["popups/fragment_adder.cpp"]:::cpp
+        fragment_adder_hpp["popups/fragment_adder.hpp"]:::hpp
+        window_runtime_hpp["window_runtime.hpp"]:::hpp
+        plan_hpp["plan.hpp"]:::hpp
+        embedded_c["embedded/embedded.c"]:::cpp
+        embedded_h["embedded.h"]:::hpp
+    end
+
+    subgraph LIB_SRC["lib/src/"]
+        my_dialog_cpp["my_dialog.cpp"]:::cpp
+        dialog_stack_cpp["dialog_stack.cpp"]:::cpp
+        dialog_builder_cpp["dialog_builder.cpp"]:::cpp
+        closure_dialog_cpp["closure_dialog.cpp"]:::cpp
+        message_box_cpp["message_box.cpp"]:::cpp
+        file_dialog_cpp["widgets/file_dialog.cpp"]:::cpp
+        dialog_window_hpp["dialog_window.hpp"]:::hpp
+    end
+
+    subgraph LIB_INC["lib/include/mydialog/"]
+        file_dialog_hpp["widgets/file_dialog.hpp"]:::hpp
+        dialog_builder_hpp["dialog_builder.hpp"]:::hpp
+        closure_dialog_hpp["closure_dialog.hpp"]:::hpp
+        message_box_hpp["message_box.hpp"]:::hpp
+        dialog_stack_hpp["dialog_stack.hpp"]:::hpp
+        my_dialog_hpp["my_dialog.hpp"]:::hpp
+    end
+
+    subgraph EXT["Зовнішні залежності"]
+        imgui["imgui / imgui_stdlib / backends"]:::ext
+        glfw["GLFW/glfw3.h"]:::ext
+    end
+
+    %% Хто імпортує --> Кого імпортує (Demo -> Demo headers)
+    window_runtime_hpp --> main_cpp
+    renamer_hpp --> main_cpp
+    renamer_hpp --> renamer_cpp
+    file_pick_hpp --> file_pick_cpp
+    regex_filter_hpp --> regex_filter_cpp
+    fragments_replacer_hpp --> fragments_replacer_cpp
+    fragment_adder_hpp --> fragment_adder_cpp
+    embedded_h --> embedded_c
+
+    plan_hpp --> renamer_hpp
+    file_pick_hpp --> renamer_hpp
+    regex_filter_hpp --> renamer_hpp
+    fragments_replacer_hpp --> renamer_hpp
+    fragment_adder_hpp --> renamer_hpp
+
+    plan_hpp --> file_pick_hpp
+    plan_hpp --> regex_filter_hpp
+    plan_hpp --> fragments_replacer_hpp
+    plan_hpp --> fragment_adder_hpp
+
+    %% Demo -> lib/include
+    my_dialog_hpp --> main_cpp
+    dialog_stack_hpp --> main_cpp
+    dialog_stack_hpp --> renamer_hpp
+    message_box_hpp --> renamer_cpp
+    dialog_stack_hpp --> file_pick_hpp
+    dialog_builder_hpp --> file_pick_cpp
+    file_dialog_hpp --> file_pick_cpp
+    dialog_stack_hpp --> regex_filter_hpp
+    dialog_builder_hpp --> regex_filter_cpp
+    message_box_hpp --> regex_filter_cpp
+    dialog_stack_hpp --> fragments_replacer_hpp
+    dialog_builder_hpp --> fragments_replacer_cpp
+    message_box_hpp --> fragments_replacer_cpp
+    dialog_stack_hpp --> fragment_adder_hpp
+    dialog_builder_hpp --> fragment_adder_cpp
+    message_box_hpp --> fragment_adder_cpp
+
+    %% lib/src -> lib/src & lib/include
+    my_dialog_hpp --> my_dialog_cpp
+    dialog_window_hpp --> my_dialog_cpp
+
+    dialog_stack_hpp --> dialog_stack_cpp
+    my_dialog_hpp --> dialog_stack_cpp
+
+    dialog_builder_hpp --> dialog_builder_cpp
+    dialog_window_hpp --> dialog_builder_cpp
+
+    closure_dialog_hpp --> closure_dialog_cpp
+    dialog_window_hpp --> closure_dialog_cpp
+
+    message_box_hpp --> message_box_cpp
+    dialog_window_hpp --> message_box_cpp
+
+    file_dialog_hpp --> file_dialog_cpp
+
+    %% lib/include hierarchy
+    dialog_builder_hpp --> file_dialog_hpp
+    my_dialog_hpp --> dialog_builder_hpp
+    my_dialog_hpp --> closure_dialog_hpp
+    my_dialog_hpp --> message_box_hpp
+
+    %% External dependencies
+    glfw --> window_runtime_hpp
+    embedded_h --> window_runtime_hpp
+    imgui --> window_runtime_hpp
+    imgui --> renamer_cpp
+    imgui --> regex_filter_cpp
+    imgui --> fragment_adder_cpp
+    imgui --> dialog_stack_cpp
+    imgui --> dialog_builder_cpp
+    imgui --> closure_dialog_cpp
+    imgui --> message_box_cpp
+    imgui --> file_dialog_cpp
+    imgui --> dialog_window_hpp
