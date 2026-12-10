@@ -181,4 +181,6 @@ void WindowRenamer::validate_plan() {
 
     if (target_count[item.to] > 1) item.valid = false;
   }
+
+  highlight_invalid = true;
 }
