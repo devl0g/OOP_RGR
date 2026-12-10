@@ -4,6 +4,7 @@
 #include "mydialog/dialog_stack.hpp"
 #include "../popups/file_pick.hpp"
 #include "../popups/regex_filter.hpp"
+#include "../popups/fragments_replacer.hpp"
 #include "../plan.hpp"
 #include <vector>
 
@@ -14,6 +15,7 @@ public:
     : stack(stack)
     , file_pick_popup(stack)
     , regex_filter_popup(stack)
+    , fragments_replacer_popup(stack)
   {}
   ~WindowRenamer() = default;
   WindowRenamer(const WindowRenamer& other) = delete;
@@ -29,6 +31,7 @@ private:
 
   FilePickPopup file_pick_popup;
   RegExFilterPopup regex_filter_popup;
+  FragmentsReplacerPopup fragments_replacer_popup;
   mdlg::DialogStack& stack;
   std::vector<RenamePlan> plan;
   bool highlight_invalid { false };

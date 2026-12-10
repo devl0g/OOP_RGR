@@ -22,6 +22,7 @@ add_executable(mydialogDemo
   ./src/windows/renamer.cpp
   ./src/popups/file_pick.cpp
   ./src/popups/regex_filter.cpp
+  ./src/popups/fragments_replacer.cpp
 )
 
 target_link_libraries(mydialogDemo PRIVATE

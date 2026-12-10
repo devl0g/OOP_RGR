@@ -6,6 +6,7 @@
 void WindowRenamer::apply_pending_transformation() {
   if (file_pick_popup.transformation_pending()) plan = file_pick_popup.transform(std::move(plan));
   if (regex_filter_popup.transformation_pending()) plan = regex_filter_popup.transform(std::move(plan));
+  if (fragments_replacer_popup.transformation_pending()) plan = fragments_replacer_popup.transform(std::move(plan));
 }
 
 void WindowRenamer::render() {
@@ -41,7 +42,7 @@ void WindowRenamer::render_menus() {
       ImGui::BeginDisabled(plan.empty());
       if (ImGui::MenuItem("Додати префікс/суфікс")) { }
       if (ImGui::MenuItem("RegEx фільтр")) regex_filter_popup.run();
-      if (ImGui::MenuItem("Заміна фрагментів")) {}
+      if (ImGui::MenuItem("Заміна фрагментів")) fragments_replacer_popup.run();
       if (ImGui::MenuItem("Нумератор")) { }
       ImGui::EndDisabled();
 

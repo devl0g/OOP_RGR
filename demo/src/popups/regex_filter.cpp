@@ -38,9 +38,7 @@ std::vector<RenamePlan> RegExFilterPopup::transform(std::vector<RenamePlan> plan
       }
     } catch(const std::regex_error&) {
       stack.add<mdlg::MessageBoxDialog>(mdlg::MessageBoxType::ERROR, "Хибний regex").show();
-      return plan_in;
     }
-    return plan_in;
   }
 
   return plan_in;
