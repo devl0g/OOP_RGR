@@ -117,6 +117,7 @@ void WindowRenamer::render_bottom_panel() {
 }
 
 void WindowRenamer::fulfil_plan() {
+  validate_plan();
   const bool plan_invalid { std::ranges::any_of(plan, [](const RenamePlan& plan) {
     return !plan.valid;
   }) };
