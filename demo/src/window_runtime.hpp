@@ -1,7 +1,5 @@
 #include <GLFW/glfw3.h>
 #include <cstdio>
-#include <cstring>
-#include <iostream>
 #include "embedded.h"
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
@@ -30,6 +28,7 @@ int run_window(const char* window_title, T window_tick_cb) {
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
   ImGuiIO& io = ImGui::GetIO();
+  io.IniFilename = nullptr;
   io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard
     | ImGuiConfigFlags_NavEnableGamepad;
 

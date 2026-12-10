@@ -25,6 +25,8 @@ public:
 
   void apply_pending_transformation();
   void render();
+  void fulfil_plan();
+  void validate_plan();
 
 private:
   void render_menus();

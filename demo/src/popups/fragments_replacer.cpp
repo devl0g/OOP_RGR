@@ -33,6 +33,7 @@ std::vector<RenamePlan> FragmentsReplacerPopup::transform(std::vector<RenamePlan
     to_memory = state->to;
 
     for (auto& plan_item : result) {
+      plan_item.valid = false;
       if (!plan_item.selected) continue;
 
       std::string filename { plan_item.to.filename().string() };

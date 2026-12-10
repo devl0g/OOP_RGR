@@ -1,6 +1,12 @@
 #include "renamer.hpp"
 #include "imgui.h"
+#include "mydialog/message_box.hpp"
+#include <algorithm>
 #include <cstddef>
+#include <cstdint>
+#include <filesystem>
+#include <map>
+#include <string>
 #include <strings.h>
 
 void WindowRenamer::apply_pending_transformation() {
@@ -44,7 +50,6 @@ void WindowRenamer::render_menus() {
       if (ImGui::MenuItem("Додати префікс/суфікс")) fragment_adder_popup.run();
       if (ImGui::MenuItem("RegEx фільтр")) regex_filter_popup.run();
       if (ImGui::MenuItem("Заміна фрагментів")) fragments_replacer_popup.run();
-      if (ImGui::MenuItem("Нумератор")) { }
       ImGui::EndDisabled();
 
       ImGui::EndMenu();
@@ -99,11 +104,80 @@ void WindowRenamer::render_bottom_panel() {
     }
   }
   ImGui::SameLine();
-  ImGui::Button("Виконати");
+  if (ImGui::Button("Виконати")) {
+    fulfil_plan();
+  }
   ImGui::SameLine();
-  ImGui::Button("Перевірити");
+  if (ImGui::Button("Перевірити")) {
+    validate_plan();
+  }
   ImGui::SameLine();
   ImGui::Checkbox("Показати хибні", &highlight_invalid);
   ImGui::EndDisabled();
 }
 
+void WindowRenamer::fulfil_plan() {
+  const bool plan_invalid { std::ranges::any_of(plan, [](const RenamePlan& plan) {
+    return !plan.valid;
+  }) };
+  if (plan_invalid) {
+    highlight_invalid = true;
+    stack.add<mdlg::MessageBoxDialog>(mdlg::MessageBoxType::ERROR, "Виправити помилки або виконайте перепровірку знову")
+      .show();
+    return;
+  }
+
+  uint64_t fails { 0 };
+  uint64_t succeeds { 0 };
+  for (auto& plan_item : plan) {
+    if (!plan_item.selected) continue;
+    try {
+      std::filesystem::rename(plan_item.from, plan_item.to);
+      plan_item.from = plan_item.to;
+      succeeds++;
+    } catch(const std::filesystem::filesystem_error&) {
+      fails++;
+    }
+    plan_item.valid = false;
+  }
+
+  stack.add<mdlg::MessageBoxDialog>(mdlg::MessageBoxType::INFO,
+    std::string("Перейменовано ") + std::to_string(succeeds) + std::string(" файлів, помилок ") + std::to_string(fails)
+  )
+    .show();
+}
+
+void WindowRenamer::validate_plan() {
+  namespace fs = std::filesystem;
+
+  std::map<fs::path, int> target_count;
+  for (const auto& item : plan) {
+    if (item.selected && item.to != item.from) target_count[item.to]++;
+  }
+
+  for (auto& item : plan) {
+    item.valid = true;
+    if (!item.selected || item.to == item.from) continue;
+
+    std::error_code ec;
+    const fs::path name { item.to.filename() };
+
+    if (name.empty() || name == "." || name == ".." ||
+        item.to.parent_path() != item.from.parent_path()) {
+      item.valid = false;
+      continue;
+    }
+
+    if (!fs::is_regular_file(item.from, ec)) {
+      item.valid = false;
+      continue;
+    }
+
+    if (fs::exists(item.to, ec) || ec) {
+      item.valid = false;
+      continue;
+    }
+
+    if (target_count[item.to] > 1) item.valid = false;
+  }
+}

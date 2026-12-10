@@ -50,6 +50,7 @@ std::vector<RenamePlan> FragmentAdderPopup::transform(std::vector<RenamePlan> pl
 
   auto result { plan_in };
   for (auto& item : result) {
+    item.valid = false;
     if (!item.selected) continue;
 
     const std::filesystem::path current { item.to.filename() };
