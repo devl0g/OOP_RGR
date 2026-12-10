@@ -20,7 +20,8 @@ target_include_directories(embedded PUBLIC
 add_executable(mydialogDemo
   ./src/main.cpp
   ./src/windows/renamer.cpp
-  ./src/popups/file_pick_dialog.cpp
+  ./src/popups/file_pick.cpp
+  ./src/popups/regex_filter.cpp
 )
 
 target_link_libraries(mydialogDemo PRIVATE

@@ -8,6 +8,7 @@ struct RenamePlan {
   std::filesystem::path from { "" };
   std::filesystem::path to { "" };
   bool valid { false };
+  bool selected { false };
 };
 
 class PlanTransformer {

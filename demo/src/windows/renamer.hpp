@@ -2,14 +2,19 @@
 #define INCLUDE_OOPRRG_demo_windowsrenamerrenamer_hpp_
 
 #include "mydialog/dialog_stack.hpp"
-#include "../popups/file_pick_dialog.hpp"
+#include "../popups/file_pick.hpp"
+#include "../popups/regex_filter.hpp"
 #include "../plan.hpp"
 #include <vector>
 
 class WindowRenamer {
 public:
   WindowRenamer() = delete;
-  explicit WindowRenamer(mdlg::DialogStack& stack) : stack(stack), file_pick_dialog(stack) {}
+  explicit WindowRenamer(mdlg::DialogStack& stack)
+    : stack(stack)
+    , file_pick_popup(stack)
+    , regex_filter_popup(stack)
+  {}
   ~WindowRenamer() = default;
   WindowRenamer(const WindowRenamer& other) = delete;
   WindowRenamer& operator=(const WindowRenamer& other) = delete;
@@ -22,10 +27,10 @@ private:
   void render_plan();
   void render_bottom_panel();
 
-  FilePickDialog file_pick_dialog;
+  FilePickPopup file_pick_popup;
+  RegExFilterPopup regex_filter_popup;
   mdlg::DialogStack& stack;
   std::vector<RenamePlan> plan;
-  std::vector<bool> selection;
   bool highlight_invalid { false };
 };
 

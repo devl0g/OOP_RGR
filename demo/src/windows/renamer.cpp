@@ -1,12 +1,11 @@
 #include "renamer.hpp"
 #include "imgui.h"
-#include <algorithm>
 #include <cstddef>
 #include <strings.h>
 
 void WindowRenamer::apply_pending_transformation() {
-  if (file_pick_dialog.transformation_pending())
-    plan = file_pick_dialog.transform(std::move(plan));
+  if (file_pick_popup.transformation_pending()) plan = file_pick_popup.transform(std::move(plan));
+  if (regex_filter_popup.transformation_pending()) plan = regex_filter_popup.transform(std::move(plan));
 }
 
 void WindowRenamer::render() {
@@ -34,14 +33,14 @@ void WindowRenamer::render_menus() {
   if (ImGui::BeginMainMenuBar()) {
     if (ImGui::BeginMenu("Вікно")) {
       if (ImGui::MenuItem("Додати файл/папку")) {
-        file_pick_dialog.run();
+        file_pick_popup.run();
       }
 
       ImGui::Separator();
 
       ImGui::BeginDisabled(plan.empty());
       if (ImGui::MenuItem("Додати префікс/суфікс")) { }
-      if (ImGui::MenuItem("RegEx фільтр")) {}
+      if (ImGui::MenuItem("RegEx фільтр")) regex_filter_popup.run();
       if (ImGui::MenuItem("Заміна фрагментів")) {}
       if (ImGui::MenuItem("Нумератор")) { }
       ImGui::EndDisabled();
@@ -58,18 +57,13 @@ void WindowRenamer::render_plan() {
     if (plan.empty()) {
       ImGui::TextUnformatted("Додайте файли");
     } else {
-      if (selection.size() != plan.size()) {
-        selection.resize(plan.size(), false);
-      }
-
       for (size_t plan_index { 0 }; plan_index < plan.size(); ++plan_index) {
-        const auto& plan_item { plan[plan_index] };
-        bool selected { selection.at(plan_index) };
+        auto& plan_item { plan[plan_index] };
         const auto label = plan_item.from.filename().string() + "  -->  " + plan_item.to.filename().string();
 
         if (!plan_item.valid && highlight_invalid) ImGui::PushStyleColor(ImGuiCol_Text, ImColor(255, 0, 0).Value);
         ImGui::PushID(static_cast<int>(plan_index));
-        if (ImGui::Checkbox(label.c_str(), &selected)) selection[plan_index] = selected;
+        ImGui::Checkbox(label.c_str(), &plan_item.selected);
         ImGui::PopID();
         if (!plan_item.valid && highlight_invalid) ImGui::PopStyleColor();
       }
@@ -82,23 +76,25 @@ void WindowRenamer::render_bottom_panel() {
   ImGui::BeginDisabled(plan.empty());
   if (ImGui::Button("Прибрати все")) {
     plan.clear();
-    selection.clear();
   }
   ImGui::SameLine();
   if (ImGui::Button("Прибрати виділене")) {
-    for (size_t index { selection.size() }; index > 0; --index) {
-      if (!selection[index - 1]) continue;
+    for (size_t index { plan.size() }; index > 0; --index) {
+      if (!plan[index - 1].selected) continue;
       plan.erase(plan.begin() + index - 1);
-      selection.erase(selection.begin() + index - 1);
     }
   }
   ImGui::SameLine();
   if (ImGui::Button("Виділити все")) {
-    std::fill(selection.begin(), selection.end(), true);
+    for (auto& plan_item : plan) {
+      plan_item.selected = true;
+    }
   }
   ImGui::SameLine();
   if (ImGui::Button("Зняти виділення")) {
-    std::fill(selection.begin(), selection.end(), false);
+    for (auto& plan_item : plan) {
+      plan_item.selected = false;
+    }
   }
   ImGui::SameLine();
   ImGui::Button("Виконати");
