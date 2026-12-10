@@ -1,16 +1,23 @@
 #include "regex_filter.hpp"
+#include "imgui.h"
 #include "mydialog/dialog_builder.hpp"
 #include "mydialog/message_box.hpp"
 #include <regex>
 
 struct RegExFilterPopupState {
   std::string regex { "" };
+  bool reverse { false };
 };
 
 void RegExFilterPopup::run() {
   (
     stack.add<mdlg::DialogBuilder>("RegEx Dialog")
     <= mdlgw::input(mdlgw::txt("Regular expression"), &RegExFilterPopupState::regex)
+    <= [](mdlg::DialogBuilder& builder) {
+      if (auto state { builder.get_state<RegExFilterPopupState>() }) {
+        ImGui::Checkbox("Реверс", &state->reverse);
+      }
+    }
     <= mdlgw::actions(mdlgw::ACTION_OK|mdlgw::ACTION_CANCEL)
   )
     .with_state(RegExFilterPopupState {
@@ -34,7 +41,7 @@ std::vector<RenamePlan> RegExFilterPopup::transform(std::vector<RenamePlan> plan
       );
 
       for (auto& plan_item : plan_in) {
-        plan_item.selected |= std::regex_search(plan_item.to.string(), regex_test);
+        plan_item.selected |= std::regex_search(plan_item.to.string(), regex_test) ^ state->reverse;
       }
     } catch(const std::regex_error&) {
       stack.add<mdlg::MessageBoxDialog>(mdlg::MessageBoxType::ERROR, "Хибний regex").show();
