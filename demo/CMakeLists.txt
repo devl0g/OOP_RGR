@@ -23,6 +23,7 @@ add_executable(mydialogDemo
   ./src/popups/file_pick.cpp
   ./src/popups/regex_filter.cpp
   ./src/popups/fragments_replacer.cpp
+  ./src/popups/fragment_adder.cpp
 )
 
 target_link_libraries(mydialogDemo PRIVATE
